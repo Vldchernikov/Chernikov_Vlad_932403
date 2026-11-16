@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Настраиваемый генератор паролей с офлайн-режимом">
+  <title>Генератор паролей</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Генератор паролей</h1>
+    <nav aria-label="Основная навигация"><a href="/" aria-current="page">Главная</a> <a href="/about">О работе</a></nav>
+  </header>
+  <main>
+    <p>Выберите длину и набор символов. Генератор работает и без интернета после первого открытия.</p>
+    <form id="password-form">
+      <label for="length">Длина пароля (1–64)</label>
+      <input id="length" name="length" type="number" min="1" max="64" step="1" value="12" required>
+      <label class="checkbox"><input id="include-symbols" name="includeSymbols" type="checkbox" checked> Включить специальные символы</label>
+      <button type="submit">Сгенерировать</button>
+    </form>
+    <section aria-labelledby="result-title">
+      <h2 id="result-title">Результат</h2>
+      <output id="password" aria-live="polite">Пароль ещё не создан</output>
+      <p id="message" role="status" aria-live="polite"></p>
+    </section>
+    <section aria-labelledby="install-title">
+      <h2 id="install-title">Установка приложения</h2>
+      <p>В Chrome или Edge выберите установку приложения в адресной строке или меню браузера.</p>
+      <button id="install" type="button" hidden>Установить приложение</button>
+      <p id="offline-status" role="status">Подготовка офлайн-режима…</p>
+    </section>
+  </main>
+  <footer>Черников Владислав, группа 932403 · Лабораторная работа №6 · Вариант 10</footer>
+</body>
+</html>

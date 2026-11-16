@@ -1,17 +1,57 @@
-# Лабораторные работы по веб-разработке
+# Лабораторная работа №6: Введение в Node.js и базовый сервер на Express
 
 Студент: Черников Владислав  
 Группа: 932403  
-Вариант: 10 — «Книжный червь и писатель»
+Вариант 10: «Генератор паролей» (настраиваемый).
 
-Каждая лабораторная работа находится в отдельной ветке:
+## Запуск
 
-| № | Тема | Код | Просмотр страницы |
-|---|------|-----|-------------------|
-| 1 | Основы HTML и структура веб-страницы | [ветка lab1](https://github.com/Vldchernikov/Chernikov_Vlad_932403/tree/lab1) | [index](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab1/index.html) · [вариант 10](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab1/variant10.html) |
-| 2 | Базовые и продвинутые возможности CSS | [ветка lab2](https://github.com/Vldchernikov/Chernikov_Vlad_932403/tree/lab2) | [index](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab2/index.html) · [вариант 10](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab2/variant10.html) |
-| 3 | Вёрстка макета с помощью Flexbox и Grid | [ветка lab3](https://github.com/Vldchernikov/Chernikov_Vlad_932403/tree/lab3) | [index](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab3/index.html) · [вариант 10](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab3/variant10.html) |
-| 4 | Основы JavaScript | [ветка lab4](https://github.com/Vldchernikov/Chernikov_Vlad_932403/tree/lab4) | [index](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab4/index.html) · [вариант 10](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab4/variant10.html) |
-| 5 | DOM и взаимодействие с элементами страницы | [ветка lab5](https://github.com/Vldchernikov/Chernikov_Vlad_932403/tree/lab5) | [index](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab5/index.html) · [вариант 10](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab5/variant10.html) |
+Требуется Node.js 22 или новее и npm.
 
-Описание каждой работы — в README соответствующей ветки.
+```sh
+npm ci
+npm start
+```
+
+Открыть http://localhost:3000. Для другого порта задать переменную окружения PORT. Проект инициализирован через npm init, зависимость Express зафиксирована в package-lock.json.
+
+## Маршруты
+
+| Метод | Адрес | Результат |
+|---|---|---|
+| GET | / | Страница генератора |
+| GET | /about | Информация о работе |
+| GET | /api/status | JSON состояния сервера |
+| GET | /api/status/:name | JSON с именем из параметра маршрута |
+| GET | /api/password | JSON с паролем |
+
+Пример: http://localhost:3000/api/password?length=16&includeSymbols=true
+
+Ответ содержит password, length и includeSymbols. По умолчанию length=12, includeSymbols=true. Длина — целое число от 1 до 64. Неверная длина возвращает HTTP 400 и JSON с полем error. includeSymbols принимает true или false; неверные и повторяющиеся параметры также дают 400. Символы включаются в допустимый набор, их наличие в каждом отдельном пароле не гарантируется.
+
+Для демонстрации параметра маршрута: http://localhost:3000/api/status/demo
+
+## Структура
+
+- server.js — сервер Express, маршруты и раздача статики.
+- public/ — HTML, CSS, браузерный JavaScript, manifest.json, service worker и PNG-иконки.
+- public/password.js — общий модуль генерации и проверки параметров.
+- test/server.test.js — проверки HTTP-маршрутов и валидации.
+
+## PWA и офлайн
+
+1. Запустить сервер и открыть главную страницу в Chrome или Edge.
+2. Дождаться сообщения «Офлайн-режим готов».
+3. Установить приложение кнопкой на странице, значком в адресной строке или через меню браузера.
+4. В DevTools → Application проверить Manifest и активный Service Worker.
+5. В DevTools → Network включить Offline и обновить страницу. Главная и /about должны открываться, генератор — создавать новые пароли в браузере.
+
+Service worker кэширует только страницы и статические ресурсы. API не кэшируется. Онлайн используется Node.js crypto.randomInt, при недоступности сервера — Web Crypto в браузере. Пароли не сохраняются в localStorage и кэш. После первого открытия приложение работает без запущенного сервера. Для первого запуска и установки требуется localhost или HTTPS. GitHub Pages и raw.githack не запускают Express: проверять сервер нужно локально.
+
+## Проверка
+
+```sh
+npm test
+```
+
+В интерфейсе проверить длины 1, 12, 16 и 64, отключение специальных символов и работу офлайн. Через адресную строку открыть /api/password?length=0 и /api/password?length=65 — сервер должен вернуть 400. После возвращения сети генерация снова выполняется на сервере.

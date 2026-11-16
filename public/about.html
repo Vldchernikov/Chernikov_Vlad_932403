@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>О работе — Генератор паролей</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>О работе</h1>
+    <nav aria-label="Основная навигация"><a href="/">Главная</a> <a href="/about" aria-current="page">О работе</a></nav>
+  </header>
+  <main>
+    <h2>Лабораторная работа №6</h2>
+    <p>Введение в Node.js и базовый сервер на Express.</p>
+    <p>Выполнил: Черников Владислав, группа 932403.</p>
+    <p>Вариант 10: настраиваемый генератор паролей. Длина — от 1 до 64, по умолчанию 12. Специальные символы по умолчанию включены в набор.</p>
+    <h2>Маршруты</h2>
+    <ul>
+      <li><a href="/">/</a> — генератор паролей.</li>
+      <li><a href="/about">/about</a> — информация о работе.</li>
+      <li><a href="/api/status">/api/status</a> — состояние сервера в JSON.</li>
+      <li><a href="/api/status/password-generator">/api/status/password-generator</a> — пример параметра маршрута.</li>
+      <li><a href="/api/password?length=16&amp;includeSymbols=true">/api/password?length=16&amp;includeSymbols=true</a> — пароль с query-параметрами.</li>
+    </ul>
+    <h2>Офлайн-режим</h2>
+    <p>Service worker сохраняет страницы и статические ресурсы. Онлайн пароль создаёт сервер, офлайн — браузер. Сгенерированные пароли не сохраняются.</p>
+    <p id="offline-status" role="status">Подготовка офлайн-режима…</p>
+  </main>
+  <footer>Черников Владислав, группа 932403 · Лабораторная работа №6</footer>
+</body>
+</html>
