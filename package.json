@@ -1,0 +1,17 @@
+{
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test",
+    "start": "node server.js"
+  },
+  "private": true,
+  "description": "ЛР7. SQLite и CRUD. Вариант 10: курсы и преподаватели",
+  "name": "chernikov-web-lab7",
+  "engines": {
+    "node": ">=24"
+  }
+}

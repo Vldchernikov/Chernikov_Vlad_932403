@@ -1,18 +1,113 @@
-# Лабораторные работы по веб-разработке
+# Лабораторная работа №7: SQLite и CRUD-операции
 
 Студент: Черников Владислав  
 Группа: 932403  
-Вариант: 10. ЛР1–ЛР5 — «Книжный червь и писатель», ЛР6 — «Генератор паролей».
+Вариант 10: «Курсы и преподаватели», связь через teacher_id.
 
-Каждая лабораторная работа находится в отдельной ветке:
+## Запуск
 
-| № | Тема | Код | Просмотр страницы |
-|---|------|-----|-------------------|
-| 1 | Основы HTML и структура веб-страницы | [ветка lab1](https://github.com/Vldchernikov/Chernikov_Vlad_932403/tree/lab1) | [index](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab1/index.html) · [вариант 10](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab1/variant10.html) |
-| 2 | Базовые и продвинутые возможности CSS | [ветка lab2](https://github.com/Vldchernikov/Chernikov_Vlad_932403/tree/lab2) | [index](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab2/index.html) · [вариант 10](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab2/variant10.html) |
-| 3 | Вёрстка макета с помощью Flexbox и Grid | [ветка lab3](https://github.com/Vldchernikov/Chernikov_Vlad_932403/tree/lab3) | [index](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab3/index.html) · [вариант 10](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab3/variant10.html) |
-| 4 | Основы JavaScript | [ветка lab4](https://github.com/Vldchernikov/Chernikov_Vlad_932403/tree/lab4) | [index](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab4/index.html) · [вариант 10](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab4/variant10.html) |
-| 5 | DOM и взаимодействие с элементами страницы | [ветка lab5](https://github.com/Vldchernikov/Chernikov_Vlad_932403/tree/lab5) | [index](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab5/index.html) · [вариант 10](https://raw.githack.com/Vldchernikov/Chernikov_Vlad_932403/lab5/variant10.html) |
-| 6 | Node.js, Express и PWA: генератор паролей | [ветка lab6](https://github.com/Vldchernikov/Chernikov_Vlad_932403/tree/lab6) | Локальный запуск: `npm ci`, `npm start` → http://localhost:3000 |
+Требуется Node.js 24 или новее с npm. SQLite используется через встроенный модуль node:sqlite, отдельный сервер БД не нужен.
 
-Описание каждой работы — в README соответствующей ветки.
+```sh
+npm ci
+npm start
+```
+
+Открыть http://localhost:3001. На Windows можно запустить start.cmd: при первом запуске он установит зависимости через npm ci (нужен интернет). Окно запуска оставить открытым. Для остановки нажать Ctrl+C.
+
+Порт 3001 выбран, чтобы не конфликтовать с ЛР6 на порту 3000. Можно задать переменную окружения PORT. DB_PATH задаёт другой путь к базе. По умолчанию файл создаётся в data/courses.sqlite относительно папки проекта, независимо от текущей папки терминала.
+
+В Node.js 24 возможно предупреждение ExperimentalWarning для node:sqlite. Оно не означает ошибку запуска.
+
+## База данных
+
+Файл SQLite создаётся автоматически при первом запуске. Создаются две связанные таблицы:
+
+| Таблица | Поля |
+|---|---|
+| teachers | id INTEGER PRIMARY KEY, name TEXT NOT NULL |
+| courses | id INTEGER PRIMARY KEY AUTOINCREMENT, course_name TEXT NOT NULL, teacher_id INTEGER NOT NULL, credits REAL NOT NULL |
+
+teacher_id — внешний ключ на teachers.id. Проверка внешних ключей включена через PRAGMA foreign_keys = ON. Имя преподавателя хранится только в teachers, в таблице courses его нет. Интерфейс отдельно загружает справочник преподавателей и сопоставляет имена с ID.
+
+В справочник при первом открытии добавляются три учебных примера преподавателей с ID 1, 2, 3. Повторный запуск не создаёт их копий. Список курсов первоначально пуст. Созданные, изменённые и удалённые курсы сохраняют своё состояние после перезапуска сервера. Справочник преподавателей доступен только для чтения; CRUD по варианту реализован для courses.
+
+Ограничения SQLite дополнительно запрещают пустое название, неположительные кредиты и ссылку на неизвестного преподавателя. Фильтр использует индекс courses_teacher_id. SQL-запросы подготовлены, значения передаются через параметры ?, а не вставляются в текст SQL.
+
+## API
+
+| Метод | Маршрут | Результат |
+|---|---|---|
+| GET | /api/courses | 200, массив всех курсов |
+| GET | /api/courses?teacher_id=3 | 200, курсы преподавателя с ID 3 |
+| GET | /api/courses/:id | 200, один курс; 404, если не найден |
+| POST | /api/courses | 201, созданный курс и заголовок Location |
+| PUT | /api/courses/:id | 200, изменённый курс; полная замена трёх изменяемых полей |
+| DELETE | /api/courses/:id | 204, пустой ответ после удаления |
+| GET | /api/teachers | 200, справочник преподавателей |
+| GET | /api/status | 200, состояние сервера |
+
+POST и PUT принимают Content-Type: application/json и объект:
+
+```json
+{
+  "course_name": "Базы данных",
+  "teacher_id": 3,
+  "credits": 4.5
+}
+```
+
+Ответ курса содержит только id, course_name, teacher_id, credits. ID назначает база данных; PUT его не меняет.
+
+Правила валидации:
+
+- course_name — строка от 1 до 200 символов после удаления крайних пробелов.
+- teacher_id — положительное безопасное целое JSON-число, соответствующее существующему преподавателю.
+- credits — положительное конечное JSON-число. Дробные значения разрешены. Строки, null, boolean, массивы, отсутствие поля, ноль и отрицательные значения дают 400.
+- В POST/PUT требуются все три поля. Посторонние поля, включая teacher_name, отклоняются с 400.
+- ID в пути и teacher_id в query должны быть положительными безопасными целыми числами. Повторение teacher_id в query даёт 400.
+- Корректный фильтр без совпадений возвращает 200 и пустой массив.
+- Несуществующий курс при чтении, изменении или удалении даёт 404. Повторное удаление также даёт 404.
+- Неверный JSON даёт 400, тело больше 16 КБ — 413. Ошибки возвращаются как JSON с полем error.
+
+## Пример запросов в PowerShell
+
+```powershell
+$base = 'http://localhost:3001'
+$json = @{ course_name='Базы данных'; teacher_id=3; credits=4.5 } | ConvertTo-Json
+$course = Invoke-RestMethod "$base/api/courses" -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($json))
+Invoke-RestMethod "$base/api/courses?teacher_id=3"
+$json = @{ course_name='Веб-технологии'; teacher_id=1; credits=3 } | ConvertTo-Json
+Invoke-RestMethod "$base/api/courses/$($course.id)" -Method Put -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($json))
+Invoke-RestMethod "$base/api/courses/$($course.id)" -Method Delete
+```
+
+## Что показать в браузере
+
+1. Создать два курса у разных преподавателей. Один из них — у преподавателя с ID 3.
+2. Выбрать преподавателя в фильтре и открыть /api/courses?teacher_id=3.
+3. Изменить название, кредиты и преподавателя курса кнопкой «Изменить».
+4. Перезагрузить страницу и убедиться, что изменения сохранены.
+5. Остановить сервер, запустить снова и проверить данные.
+6. Удалить курс и убедиться, что он не появляется после обновления.
+7. Ввести ноль в кредиты: интерфейс покажет ошибку. Для демонстрации серверного HTTP 400 отправить POST/PUT с credits: 0 через API-клиент.
+
+Для этой работы чтение и CRUD требуют доступного сервера. Отдельная PWA и офлайн-запись в задании ЛР7 не требуются. Файл базы не публикуется в Git; на другом компьютере создаётся своя БД. GitHub Pages не запускает Express.
+
+## Файлы
+
+- server.js — Express, JSON, маршруты и проверка входных данных.
+- database.js — схема SQLite и функции CRUD с подготовленными запросами.
+- public/index.html, public/style.css, public/app.js — интерфейс.
+- test/api.test.js — HTTP-проверки, ограничения схемы и сохранность файла БД.
+- package.json, package-lock.json — команды и версии зависимостей.
+- start.cmd — запуск на Windows.
+- data/courses.sqlite — локальные данные, исключённые из Git.
+
+## Автоматические проверки
+
+```sh
+npm test
+```
+
+Тесты создают отдельные временные базы и не используют data/courses.sqlite. Проверяются CRUD, фильтрация, дробные кредиты, ошибки, подготовленные SQL-запросы, внешние ключи, отсутствие имени преподавателя в courses и сохранность данных после повторного открытия файла.

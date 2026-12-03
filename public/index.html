@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Курсы и преподаватели: SQLite и CRUD">
+  <title>Курсы и преподаватели — ЛР7</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Курсы и преподаватели</h1>
+    <p>Лабораторная работа №7 · SQLite и CRUD · Вариант 10</p>
+  </header>
+  <main>
+    <section aria-labelledby="form-title">
+      <h2 id="form-title">Добавить курс</h2>
+      <form id="course-form">
+        <label for="course-name">Название курса</label>
+        <input id="course-name" name="course_name" maxlength="200" required>
+        <label for="teacher">Преподаватель</label>
+        <select id="teacher" name="teacher_id" required></select>
+        <label for="credits">Кредиты (положительное число)</label>
+        <input id="credits" name="credits" type="number" step="any" value="3" required>
+        <div class="actions">
+          <button id="save" type="submit" disabled>Добавить</button>
+          <button id="cancel" type="button" hidden>Отменить редактирование</button>
+        </div>
+      </form>
+    </section>
+    <section aria-labelledby="courses-title">
+      <h2 id="courses-title">Список курсов</h2>
+      <div class="filter">
+        <label for="filter-teacher">Показать курсы преподавателя</label>
+        <select id="filter-teacher"><option value="">Все преподаватели</option></select>
+        <button id="refresh" type="button">Обновить</button>
+      </div>
+      <p id="message" role="status" aria-live="polite">Загрузка данных…</p>
+      <div class="table-wrap">
+        <table>
+          <caption id="count">Курсы</caption>
+          <thead><tr><th scope="col">ID</th><th scope="col">Название</th><th scope="col">Преподаватель</th><th scope="col">Кредиты</th><th scope="col">Действия</th></tr></thead>
+          <tbody id="courses"></tbody>
+        </table>
+      </div>
+      <p id="empty" hidden>Курсы не найдены. Добавьте курс или измените фильтр.</p>
+    </section>
+    <section aria-labelledby="api-title">
+      <h2 id="api-title">Проверка API</h2>
+      <ul>
+        <li><a href="/api/courses">Все курсы в JSON</a></li>
+        <li><a href="/api/courses?teacher_id=3">Курсы преподавателя с ID 3</a></li>
+        <li><a href="/api/teachers">Справочник преподавателей</a></li>
+        <li><a href="/api/status">Состояние сервера</a></li>
+      </ul>
+      <p>Изменения сохраняются в SQLite. Для чтения и изменения данных сервер должен работать.</p>
+    </section>
+  </main>
+  <footer>Черников Владислав · Группа 932403</footer>
+</body>
+</html>
