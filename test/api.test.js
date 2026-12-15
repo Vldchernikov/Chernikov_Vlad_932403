@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { openStore } from '../database.js';
-import { createApp } from '../server.js';
+import { openStore } from '../backend/database.js';
+import { createApp } from '../backend/app.js';
 
 let server;
 let store;
@@ -33,7 +33,7 @@ async function request(route, method = 'GET', body) {
 const valid = { course_name: 'Базы данных', teacher_id: 3, credits: 3 };
 
 test('статика, JSON-статус, справочник и неизвестный адрес', async () => {
-  for (const route of ['/', '/style.css', '/app.js']) assert.equal((await fetch(origin + route)).status, 200);
+  for (const route of ['/', '/css/style.css', '/js/app.js']) assert.equal((await fetch(origin + route)).status, 200);
   assert.equal((await request('/api/status')).data.database, 'SQLite');
   const teachers = await request('/api/teachers');
   assert.equal(teachers.response.status, 200);

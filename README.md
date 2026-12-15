@@ -150,15 +150,25 @@ npm test
 ## Структура проекта
 
 ```text
-server.js              — Express, маршруты и валидация
-database.js           — схема SQLite и функции CRUD
-public/index.html      — страница приложения
-public/style.css       — оформление
-public/app.js          — формы, фильтр и запросы к API
-test/api.test.js       — автоматические проверки
-docs/screenshots/     — снимки работы
-start.cmd              — запуск на Windows
-package.json           — зависимости и команды
-package-lock.json      — точные версии зависимостей
-data/courses.sqlite    — локальная база, не входит в Git
+server.js                 — открывает БД и запускает сервер на порту 3001
+backend/
+  app.js                  — настраивает Express, подключает API и интерфейс
+  database.js             — создаёт таблицы SQLite и выполняет весь SQL/CRUD
+  routes.js               — принимает HTTP-запросы и вызывает функции БД
+  validation.js           — проверяет ID, название, преподавателя и кредиты
+  errors.js               — формирует ответы об ошибках
+frontend/
+  index.html              — форма, фильтр и таблица на странице
+  css/style.css           — оформление
+  js/app.js               — кнопки, формы, fetch и обновление таблицы
+test/api.test.js           — автоматические проверки
+docs/screenshots/          — снимки работы
+start.cmd                  — запуск на Windows
+package.json               — зависимости и команды
+package-lock.json          — точные версии зависимостей
+data/courses.sqlite        — локальная база, не входит в Git
 ```
+
+Путь запроса: `frontend/js/app.js` → `backend/routes.js` → `backend/validation.js` → `backend/database.js` → SQLite. Результат возвращается JSON-ответом в браузер.
+
+Для защиты: `backend/database.js` показывает таблицы, связь и SQL; `backend/routes.js` — CRUD-маршруты; `frontend/js/app.js` — отправку запросов и работу кнопок. Порт, структура таблиц и путь рабочей БД не меняются.
