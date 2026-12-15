@@ -17,12 +17,14 @@ function normalizedName(value) {
   if (!name || name.length > 80) throw new StoreError(400, 'Название должно содержать от 1 до 80 символов');
   return name;
 }
+// Нормализация и русский регистр помогают отклонять одинаковые названия привычек.
 const nameKey = (name) => name.normalize('NFKC').toLocaleLowerCase('ru-RU');
 
 export function openStore(filename) {
   if (filename !== ':memory:') mkdirSync(path.dirname(path.resolve(filename)), { recursive: true });
   const db = new DatabaseSync(filename);
   try {
+    // Создаём таблицы; внешний ключ связывает отметки с привычкой и удаляет их вместе с ней.
     db.exec(`
       PRAGMA foreign_keys = ON;
       PRAGMA busy_timeout = 5000;
@@ -45,6 +47,7 @@ export function openStore(filename) {
         UNIQUE(habit_id, date)
       ) STRICT;
     `);
+    // SQL начинает серию с сегодня или вчера и идёт назад по дням до первого пропуска.
     const recalculate = db.prepare(`
       WITH RECURSIVE
       latest AS (
@@ -89,6 +92,7 @@ export function openStore(filename) {
     const unmark = db.prepare('DELETE FROM habit_logs WHERE habit_id = ? AND date = ?');
     const logs = db.prepare('SELECT date FROM habit_logs WHERE habit_id = ? AND date BETWEEN ? AND ? ORDER BY date');
 
+    // Изменение отметки и пересчёт серии фиксируются вместе либо полностью отменяются.
     function transaction(action) {
       db.exec('BEGIN IMMEDIATE');
       try {

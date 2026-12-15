@@ -19,6 +19,7 @@ function dayEnding(number) {
   return last === 1 && pair !== 11 ? 'день' : last >= 2 && last <= 4 && (pair < 12 || pair > 14) ? 'дня' : 'дней';
 }
 
+// Общая функция запросов показывает понятные ошибки сети и ответы API.
 async function api(url, options = {}) {
   let response;
   try {
@@ -73,6 +74,7 @@ function makeButton(text, classes, onClick) {
   return button;
 }
 
+// Создаём карточки через DOM; пользовательские названия вставляются как текст.
 function renderCards() {
   const list = byId('habit-list');
   list.replaceChildren();
@@ -131,6 +133,7 @@ function renderCalendarSelect() {
   updateControls();
 }
 
+// Номер запроса не позволяет запоздавшему ответу заменить более свежие данные.
 async function refresh({ announce = false } = {}) {
   const sequence = ++state.listSequence;
   byId('habit-list').setAttribute('aria-busy', 'true');
@@ -195,6 +198,7 @@ function openDeleteDialog(habit, opener) {
   byId('cancel-delete').focus();
 }
 
+// Перед отметкой проверяем дату сервера: за время открытой вкладки мог наступить новый день.
 async function toggleToday(habit) {
   if (state.busy) return;
   const shownToday = state.today;
@@ -267,6 +271,7 @@ byId('confirm-delete').addEventListener('click', async () => {
   }
 });
 
+// Календарь отображает даты журнала; изменять отметку можно только за сегодня.
 function renderCalendar(dates) {
   const start = new Date(`${state.month}-01T12:00:00Z`);
   const end = new Date(start);

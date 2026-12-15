@@ -1,3 +1,4 @@
+// Сегодня определяется по часовому поясу сервера, по умолчанию Asia/Tomsk.
 export function dayInZone(now = new Date(), timeZone = 'Asia/Tomsk') {
   if (!(now instanceof Date) || !Number.isFinite(now.getTime())) throw new TypeError('Некорректная дата');
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
@@ -13,6 +14,7 @@ export function isDay(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
+// UTC используется для календарных вычислений без сдвига дня из-за местного времени.
 export function addDays(day, offset) {
   if (!isDay(day) || !Number.isInteger(offset)) throw new RangeError('Некорректная дата или смещение');
   const date = new Date(day + 'T00:00:00Z');
