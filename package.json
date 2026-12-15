@@ -1,0 +1,17 @@
+{
+  "engines": {
+    "node": ">=24"
+  },
+  "name": "chernikov-web-lab8",
+  "description": "ЛР8. Трекер привычек: Node.js, Express и SQLite",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "version": "1.0.0",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "type": "module",
+  "private": true
+}
