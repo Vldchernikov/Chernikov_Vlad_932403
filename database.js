@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { isDay, monthRange } from './date-utils.js';
 
+// Ошибка слоя данных несёт HTTP-статус, который сервер вернёт клиенту.
 export class StoreError extends Error {
   constructor(status, message) {
     super(message);
@@ -11,6 +12,7 @@ export class StoreError extends Error {
   }
 }
 
+// Очищаем пробелы и проверяем длину; нормализация Unicode делает ввод единообразным.
 function normalizedName(value) {
   if (typeof value !== 'string') throw new StoreError(400, 'Название должно быть строкой');
   const name = value.normalize('NFC').trim().replace(/\s+/gu, ' ');
@@ -20,6 +22,7 @@ function normalizedName(value) {
 // Нормализация и русский регистр помогают отклонять одинаковые названия привычек.
 const nameKey = (name) => name.normalize('NFKC').toLocaleLowerCase('ru-RU');
 
+// Открываем файловую БД или временную :memory: для тестов; таблицы создаются при необходимости.
 export function openStore(filename) {
   if (filename !== ':memory:') mkdirSync(path.dirname(path.resolve(filename)), { recursive: true });
   const db = new DatabaseSync(filename);
@@ -48,6 +51,8 @@ export function openStore(filename) {
       ) STRICT;
     `);
     // SQL начинает серию с сегодня или вчера и идёт назад по дням до первого пропуска.
+    // latest находит последнюю отметку; series рекурсивно ищет вчерашние даты; computed сохраняет длину цепочки.
+    // Если последняя отметка раньше вчера, текущая серия равна нулю, но last_date сохраняется.
     const recalculate = db.prepare(`
       WITH RECURSIVE
       latest AS (
@@ -74,6 +79,7 @@ export function openStore(filename) {
         streak = (SELECT streak FROM computed WHERE computed.id = habits.id),
         last_date = (SELECT last_date FROM computed WHERE computed.id = habits.id)
     `);
+    // Вместе с привычкой читаем сегодняшнюю отметку и число выполнений за окно сегодня минус 6 дней.
     const selectSql = `
       SELECT habits.id, habits.name, habits.streak, habits.last_date,
         EXISTS(SELECT 1 FROM habit_logs WHERE habit_id = habits.id AND date = :today) AS done_today,
@@ -81,6 +87,7 @@ export function openStore(filename) {
           AND date BETWEEN date(:today, '-6 days') AND :today) AS week_count
       FROM habits
     `;
+    // Подготовленные SQL-запросы получают значения через параметры, а не через склейку строк.
     const all = db.prepare(selectSql + ' ORDER BY habits.id');
     const one = db.prepare(selectSql + ' WHERE habits.id = :id');
     const exists = db.prepare('SELECT id FROM habits WHERE id = ?');
@@ -88,6 +95,7 @@ export function openStore(filename) {
     const insert = db.prepare('INSERT INTO habits(name) VALUES (?)');
     const update = db.prepare('UPDATE habits SET name = ? WHERE id = ?');
     const remove = db.prepare('DELETE FROM habits WHERE id = ?');
+    // UNIQUE(habit_id, date) и ON CONFLICT не позволяют повторной отметке создать дубликат.
     const mark = db.prepare('INSERT INTO habit_logs(habit_id, date) VALUES (?, ?) ON CONFLICT(habit_id, date) DO NOTHING');
     const unmark = db.prepare('DELETE FROM habit_logs WHERE habit_id = ? AND date = ?');
     const logs = db.prepare('SELECT date FROM habit_logs WHERE habit_id = ? AND date BETWEEN ? AND ? ORDER BY date');
@@ -104,10 +112,12 @@ export function openStore(filename) {
         throw error;
       }
     }
+    // Серия пересчитывается и при чтении: после наступления нового дня кеш streak не останется вчерашним.
     function refresh(today) {
       if (!isDay(today)) throw new StoreError(400, 'Некорректная дата');
       recalculate.run({ ':today': today });
     }
+    // Приводим результат SQLite к удобному JSON: 0/1 превращаем в boolean, считаем процент недели.
     function present(row) {
       if (!row) return undefined;
       return { ...row, done_today: Boolean(row.done_today), week_total: 7, week_percent: Math.round(row.week_count / 7 * 100) };
@@ -115,6 +125,7 @@ export function openStore(filename) {
     function readOne(id, today) {
       return present(one.get({ ':today': today, ':id': id }));
     }
+    // При переименовании исключаем текущую запись из проверки одинаковых названий.
     function checkName(value, excludingId) {
       const name = normalizedName(value);
       if (names.all().some((habit) => habit.id !== excludingId && nameKey(habit.name) === nameKey(name))) {
@@ -124,6 +135,7 @@ export function openStore(filename) {
     }
     return {
       db,
+      // Чтение сначала обновляет производные поля из журнала, затем возвращает весь список.
       listHabits(today) {
         return transaction(() => {
           refresh(today);
@@ -133,6 +145,7 @@ export function openStore(filename) {
       getHabit(id, today) {
         return transaction(() => { refresh(today); return readOne(id, today); });
       },
+      // После INSERT берём выданный SQLite ID и читаем готовую запись для ответа API.
       createHabit(value, today) {
         return transaction(() => {
           const result = insert.run(checkName(value));
@@ -140,6 +153,7 @@ export function openStore(filename) {
           return readOne(Number(result.lastInsertRowid), today);
         });
       },
+      // Сначала проверяем существование ID; изменение имени не затрагивает habit_logs.
       updateHabit(id, value, today) {
         return transaction(() => {
           if (!exists.get(id)) return undefined;
@@ -148,9 +162,11 @@ export function openStore(filename) {
           return readOne(id, today);
         });
       },
+      // Включённый FOREIGN KEY с ON DELETE CASCADE очищает связанные отметки автоматически.
       deleteHabit(id) {
         return transaction(() => Boolean(remove.run(id).changes));
       },
+      // Записываем сегодня и в той же транзакции обновляем серию и возвращаем карточку.
       markToday(id, today) {
         return transaction(() => {
           if (!exists.get(id)) return undefined;
@@ -160,6 +176,7 @@ export function openStore(filename) {
           return { habit: readOne(id, today), created };
         });
       },
+      // Удаляем конкретную пару привычка/сегодня и заново вычисляем серию по оставшемуся журналу.
       unmarkToday(id, today) {
         return transaction(() => {
           if (!exists.get(id)) return undefined;
@@ -169,6 +186,7 @@ export function openStore(filename) {
           return { habit: readOne(id, today), removed };
         });
       },
+      // Для календаря нужны только даты выбранной привычки между первым и последним днями месяца.
       listLogs(id, month) {
         if (!exists.get(id)) return undefined;
         const { first, last } = monthRange(month);

@@ -8,6 +8,7 @@ export function dayInZone(now = new Date(), timeZone = 'Asia/Tomsk') {
   return `${year}-${month}-${day}`;
 }
 
+// Проверяем не только запись YYYY-MM-DD, но и реальность дня: 30 февраля не пройдёт.
 export function isDay(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number(value.slice(0, 4)) < 1) return false;
   const date = new Date(value + 'T00:00:00Z');
@@ -24,6 +25,7 @@ export function addDays(day, offset) {
   return result;
 }
 
+// Границы месяца вычисляются календарём Date, поэтому учитываются длина месяца и високосный год.
 export function monthRange(month) {
   if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || Number(month.slice(0, 4)) < 1) {
     throw new RangeError('Месяц должен быть в формате ГГГГ-ММ');

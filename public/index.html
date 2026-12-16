@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="ru">
+<!-- Метаданные для браузера; CSS оформляет страницу, app.js подключён как JavaScript-модуль. -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +12,7 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body>
+  <!-- Ссылка позволяет пользователю клавиатуры сразу перейти к основному содержимому. -->
   <a class="skip-link" href="#main">Перейти к содержимому</a>
   <div class="shell">
     <header class="header">
@@ -22,11 +24,13 @@
         <div><p class="eyebrow">Маленькие шаги каждый день</p><h1 id="page-title">Привычки, которые остаются</h1><p class="intro-text">Отмечайте выполненное сегодня и наблюдайте, как растёт ваша серия.</p></div>
         <button id="new-habit" class="button primary" type="button">Добавить привычку</button>
       </section>
+      <!-- Счётчики заполняются JavaScript из ответа API, а не вычисляются в HTML. -->
       <section class="stats" aria-label="Статистика привычек">
         <div class="stat"><span class="stat-label">Всего привычек</span><strong id="total">—</strong><span>в вашем списке</span></div>
         <div class="stat"><span class="stat-label">Выполнено сегодня</span><strong id="completed">—</strong><span id="completed-note">Данные загружаются</span></div>
         <div class="stat"><span class="stat-label">Лучшая текущая серия</span><strong id="best-streak">—</strong><span>дней подряд</span></div>
       </section>
+      <!-- Вкладки связаны с панелями через ARIA: это помогает клавиатуре и экранным дикторам. -->
       <div class="workspace-toolbar">
         <div class="tabs" role="tablist" aria-label="Представление привычек">
           <button id="habits-tab" role="tab" type="button" aria-selected="true" aria-controls="habits-panel" tabindex="0">Привычки</button>
@@ -35,11 +39,13 @@
         <button id="refresh" class="button subtle small" type="button">Обновить</button>
       </div>
       <p id="status" class="status" role="status" aria-live="polite">Подключаемся к серверу…</p>
+      <!-- Карточки и progress создаёт app.js; здесь находятся контейнеры списка и пустого состояния. -->
       <section id="habits-panel" role="tabpanel" aria-labelledby="habits-tab">
         <div class="section-heading"><h2>Ваши привычки</h2><div class="filters" role="group" aria-label="Фильтр привычек"><button type="button" data-filter="all" aria-pressed="true">Все</button><button type="button" data-filter="pending" aria-pressed="false">Не отмечены</button><button type="button" data-filter="done" aria-pressed="false">Выполнены</button></div></div>
         <div id="habit-list" class="habit-list"></div>
         <div id="empty" class="empty-state" hidden><span class="empty-mark" aria-hidden="true">П</span><h3 id="empty-title">Начните с одной привычки</h3><p id="empty-text">Добавьте то, чему хотите уделять время каждый день. Например, чтение или зарядку.</p><div class="empty-actions"><button id="empty-add" class="button primary" type="button">Создать привычку</button><button id="add-examples" class="button secondary" type="button">Добавить примеры</button></div></div>
       </section>
+      <!-- Календарь показывает журнал выбранной привычки; произвольные прошлые даты не редактируются. -->
       <section id="calendar-panel" role="tabpanel" aria-labelledby="calendar-tab" hidden>
         <div class="calendar-layout">
           <div class="calendar-card">
@@ -55,6 +61,7 @@
     </main>
     <footer><span>Черников Владислав · Группа 932403</span><span>ЛР8 · Итоговый мини-проект · Вариант 10</span></footer>
   </div>
+  <!-- Нативный dialog открывается через showModal(); эта форма создаёт и переименовывает привычку. -->
   <dialog id="habit-dialog" aria-labelledby="dialog-title">
     <form id="habit-form">
       <div class="dialog-heading"><div><p class="eyebrow">Ваш следующий шаг</p><h2 id="dialog-title">Новая привычка</h2></div><button id="close-habit-dialog" class="button subtle small" type="button">Закрыть</button></div>
@@ -62,6 +69,7 @@
       <div class="dialog-actions"><button id="cancel-habit" class="button secondary" type="button">Отмена</button><button id="save-habit" class="button primary" type="submit">Создать привычку</button></div>
     </form>
   </dialog>
+  <!-- Отдельное подтверждение защищает от случайного удаления привычки вместе с её отметками. -->
   <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-text"><div class="dialog-heading"><h2 id="delete-title">Удалить привычку?</h2></div><p id="delete-text"></p><p class="field-hint">История отметок этой привычки тоже будет удалена.</p><p id="delete-error" class="form-error" role="alert" hidden></p><div class="dialog-actions"><button id="cancel-delete" class="button secondary" type="button">Отмена</button><button id="confirm-delete" class="button danger" type="button">Удалить привычку</button></div></dialog>
 </body>
 </html>

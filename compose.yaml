@@ -1,6 +1,8 @@
+# Постоянное имя проекта задаёт префикс контейнеров, сети и именованного тома.
 name: web-lab8
 
 services:
+  # Express и встроенная SQLite работают в одном процессе backend; отдельного сервера СУБД здесь нет.
   backend:
     build:
       context: .
@@ -10,26 +12,34 @@ services:
       PORT: "3002"
       DB_PATH: /app/data/habits.sqlite
       APP_TIME_ZONE: Asia/Tomsk
+    # Каталог БД находится в томе: данные не зависят от жизненного цикла контейнера.
     volumes:
       - habits_data:/app/data
+    # Описываем порт внутри Docker-сети; порт backend на компьютере не публикуется.
     expose:
       - "3002"
+    # Init передаёт сигналы дочернему процессу; политика restart действует при работающем Docker.
     init: true
     restart: unless-stopped
+    # Код контейнера доступен только для чтения; писать можно в том БД и временный /tmp.
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m
+    # Убираем дополнительные Linux-возможности и запрещаем повышение привилегий.
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
 
+  # Nginx отдаёт public/ и проксирует запросы /api/ к backend по имени сервиса.
   frontend:
     build:
       context: .
       dockerfile: docker/frontend.Dockerfile
+    # Браузер localhost:3002 попадает на порт 8080 frontend; LAB8_PORT меняет только внешний порт.
     ports:
       - "127.0.0.1:${LAB8_PORT:-3002}:8080"
+    # При запуске ждём успешного HTTP-healthcheck backend, затем поднимаем frontend.
     depends_on:
       backend:
         condition: service_healthy
@@ -42,6 +52,7 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+# Именованный том сохраняется при обычной остановке; down -v удаляет его вместе с данными.
 
 volumes:
   habits_data:

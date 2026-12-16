@@ -1,18 +1,22 @@
 const byId = (id) => document.getElementById(id);
+// В памяти страницы храним фильтр, выбранную вкладку и ответы API; долговременные данные находятся в SQLite.
 const state = { today: '', timeZone: '', filter: 'all', view: 'habits', allHabits: [], visibleHabits: [], month: '', calendarId: '', busy: false, listSequence: 0, calendarSequence: 0, editingId: undefined, deleting: undefined, opener: undefined };
 const habitDialog = byId('habit-dialog');
 const deleteDialog = byId('delete-dialog');
 
+// Область role=status сообщает пользователю об успехе или ошибке операции.
 function showStatus(text, error = false) {
   byId('status').textContent = text;
   byId('status').classList.toggle('error', error);
 }
 
+// Дата без времени форматируется в UTC, чтобы браузерный часовой пояс не сдвинул календарный день.
 function dateLabel(day, options = {}) {
   if (!day) return 'Нет отметок';
   return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC', ...options }).format(new Date(`${day}T12:00:00Z`));
 }
 
+// Подбираем русское окончание: 1 день, 2 дня, 5 дней.
 function dayEnding(number) {
   const last = number % 10;
   const pair = number % 100;
@@ -42,6 +46,7 @@ function requestBody(name) {
   return { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) };
 }
 
+// Кнопки календаря зависят от выбранной привычки, месяца и выполняемого запроса.
 function updateControls() {
   byId('previous-month').disabled = state.busy || !state.month || state.month <= '0001-01';
   byId('next-month').disabled = state.busy || !state.today || state.month >= state.today.slice(0, 7);
@@ -51,6 +56,7 @@ function updateControls() {
   byId('calendar-check').textContent = selected?.done_today ? 'Отменить отметку за сегодня' : 'Отметить сегодня';
 }
 
+// На время записи блокируем повторные действия, чтобы не отправить их одновременно.
 function setBusy(value) {
   state.busy = value;
   if (value) {
@@ -123,6 +129,7 @@ function renderCards() {
   byId('add-examples').hidden = !noHabits;
 }
 
+// Список привычек для календаря строится из того же ответа API, что и карточки.
 function renderCalendarSelect() {
   const select = byId('calendar-habit');
   if (!state.allHabits.some((habit) => String(habit.id) === state.calendarId)) state.calendarId = state.allHabits.length ? String(state.allHabits[0].id) : '';
@@ -165,16 +172,19 @@ async function refresh({ announce = false } = {}) {
   }
 }
 
+// Обновление по таймеру или фокусу не запускаем во время сохранения данных.
 async function safeRefresh(announce = false) {
   if (state.busy) return;
   try { await refresh({ announce }); } catch (error) { showStatus(error.message, true); }
 }
 
+// После закрытия диалога возвращаем фокус на кнопку открытия или на добавление привычки.
 function restoreFocus() {
   if (state.opener?.isConnected) state.opener.focus();
   else byId('new-habit').focus();
 }
 
+// Один HTML-dialog используется и для создания, и для переименования; режим определяется editingId.
 function openHabitDialog(habit, opener = byId('new-habit')) {
   if (state.busy) return;
   state.editingId = habit?.id;
@@ -188,6 +198,7 @@ function openHabitDialog(habit, opener = byId('new-habit')) {
   byId('habit-name').focus();
 }
 
+// До DELETE показываем подтверждение и предупреждаем об удалении всей истории привычки.
 function openDeleteDialog(habit, opener) {
   if (state.busy) return;
   state.deleting = habit;
@@ -220,6 +231,7 @@ async function toggleToday(habit) {
   } finally { setBusy(false); }
 }
 
+// Перехватываем отправку формы: POST создаёт, PUT переименовывает, затем перечитываем список.
 byId('habit-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   if (state.busy) return;
@@ -250,6 +262,7 @@ byId('habit-form').addEventListener('submit', async (event) => {
   }
 });
 
+// Удаляем запись только после подтверждения; окончательное решение о существовании ID принимает сервер.
 byId('confirm-delete').addEventListener('click', async () => {
   if (state.busy || !state.deleting) return;
   const habit = state.deleting;
@@ -316,6 +329,7 @@ function renderCalendar(dates) {
   }
 }
 
+// Загружаем даты выбранного месяца; устаревшие ответы не подменяют новый выбор пользователя.
 async function loadCalendar() {
   const sequence = ++state.calendarSequence;
   updateControls();
@@ -339,6 +353,7 @@ async function loadCalendar() {
   }
 }
 
+// Переключаем панели и ARIA-состояния вкладок, затем обновляем данные с сервера.
 async function switchView(view) {
   state.view = view;
   for (const [name, tabId, panelId] of [['habits', 'habits-tab', 'habits-panel'], ['calendar', 'calendar-tab', 'calendar-panel']]) {
@@ -350,6 +365,7 @@ async function switchView(view) {
   await safeRefresh();
 }
 
+// Месяцы переключаются календарными операциями, без вычитания условных 30 дней.
 function changeMonth(delta) {
   if (state.busy || !state.month) return;
   const date = new Date(`${state.month}-01T12:00:00Z`);
@@ -369,6 +385,7 @@ deleteDialog.addEventListener('close', () => { state.deleting = undefined; if (!
 for (const dialog of [habitDialog, deleteDialog]) dialog.addEventListener('cancel', (event) => { if (state.busy) event.preventDefault(); });
 byId('habits-tab').addEventListener('click', () => switchView('habits'));
 byId('calendar-tab').addEventListener('click', () => switchView('calendar'));
+// Стрелки, Home и End позволяют переключать вкладки без мыши.
 document.querySelector('[role="tablist"]').addEventListener('keydown', (event) => {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key) || state.busy) return;
   event.preventDefault();
@@ -376,6 +393,7 @@ document.querySelector('[role="tablist"]').addEventListener('keydown', (event) =
   byId(`${view}-tab`).focus();
   switchView(view);
 });
+// Кнопки фильтра передают all/pending/done в API; данные БД при фильтрации не меняются.
 for (const filter of document.querySelectorAll('[data-filter]')) filter.addEventListener('click', () => {
   state.filter = filter.dataset.filter;
   for (const button of document.querySelectorAll('[data-filter]')) button.setAttribute('aria-pressed', String(button === filter));
@@ -389,6 +407,7 @@ byId('calendar-check').addEventListener('click', () => {
   const habit = state.allHabits.find((item) => String(item.id) === state.calendarId);
   if (habit) toggleToday(habit);
 });
+// Примеры создаются обычным POST через API; это такие же редактируемые и удаляемые привычки.
 byId('add-examples').addEventListener('click', async () => {
   if (state.busy) return;
   setBusy(true);
@@ -403,6 +422,7 @@ byId('add-examples').addEventListener('click', async () => {
     await refresh().catch(() => {});
   } finally { setBusy(false); }
 });
+// При возвращении к вкладке и раз в минуту проверяем сервер: могла измениться дата или список.
 window.addEventListener('focus', () => safeRefresh());
 window.addEventListener('online', () => safeRefresh(true));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) safeRefresh(); });

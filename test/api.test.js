@@ -6,16 +6,19 @@ import path from 'node:path';
 import { openStore } from '../database.js';
 import { createApp } from '../server.js';
 
+// Каждый тест получает отдельную временную БД и HTTP-порт; рабочая база приложения не используется.
 async function fixture(t, instant = '2026-12-15T05:00:00Z') {
   const directory = mkdtempSync(path.join(tmpdir(), 'web-lab8-'));
   const filename = path.join(directory, 'habits.sqlite');
   const store = openStore(filename);
+  // Управляемые часы позволяют проверить полночь Томска и разрыв серии без ожидания реальных суток.
   let now = new Date(instant);
   let clockCalls = 0;
   const clock = () => { clockCalls++; return new Date(now); };
   let server;
   await new Promise((resolve) => { server = createApp({ store, clock, timeZone: 'Asia/Tomsk' }).listen(0, '127.0.0.1', resolve); });
   const origin = `http://127.0.0.1:${server.address().port}`;
+  // После теста закрываем сервер и SQLite, затем удаляем только созданную тестом временную папку.
   t.after(async () => {
     await new Promise((resolve) => server.close(resolve));
     store.close();
@@ -39,6 +42,7 @@ async function fixture(t, instant = '2026-12-15T05:00:00Z') {
   return { store, filename, origin, request, add, log, setNow: (value) => { now = new Date(value); }, clockCalls: () => clockCalls };
 }
 
+// Дальше проверяем API, ограничения SQLite и сохранение данных через реальные HTTP-запросы.
 test('страницы, SQLite-статус и пустой список доступны', async (t) => {
   const f = await fixture(t);
   for (const route of ['/', '/style.css', '/app.js']) assert.equal((await fetch(f.origin + route)).status, 200, route);
