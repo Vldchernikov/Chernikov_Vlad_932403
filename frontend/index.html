@@ -5,24 +5,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Ежедневные отметки, календарь и серии выполнения привычек">
-  <meta name="theme-color" content="#f4f7f5">
+  <meta name="theme-color" content="#171a38">
   <title>Трекер привычек — ЛР8</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/style.css">
-  <script type="module" src="/app.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/app.js"></script>
 </head>
 <body>
   <!-- Ссылка позволяет пользователю клавиатуры сразу перейти к основному содержимому. -->
   <a class="skip-link" href="#main">Перейти к содержимому</a>
   <div class="shell">
     <header class="header">
-      <a class="brand" href="/" aria-label="Трекер привычек — главная"><span class="brand-mark" aria-hidden="true">П</span><span>Трекер привычек</span></a>
+      <a class="brand" href="/" aria-label="Трекер привычек — главная"><span class="brand-mark" aria-hidden="true">П<span class="brand-dot"></span></span><span>Трекер привычек</span></a>
       <p class="header-date"><time id="today">Загрузка даты…</time><span id="time-zone"></span></p>
     </header>
     <main id="main">
       <section class="intro" aria-labelledby="page-title">
-        <div><p class="eyebrow">Маленькие шаги каждый день</p><h1 id="page-title">Привычки, которые остаются</h1><p class="intro-text">Отмечайте выполненное сегодня и наблюдайте, как растёт ваша серия.</p></div>
-        <button id="new-habit" class="button primary" type="button">Добавить привычку</button>
+        <div><h1 id="page-title">Привычки<br><span>на каждый день</span></h1><p class="intro-text">Отмечайте выполнение и смотрите историю в календаре.</p></div>
+        <button id="new-habit" class="button primary hero-button" type="button"><span aria-hidden="true">+</span> Добавить привычку</button>
       </section>
       <!-- Счётчики заполняются JavaScript из ответа API, а не вычисляются в HTML. -->
       <section class="stats" aria-label="Статистика привычек">

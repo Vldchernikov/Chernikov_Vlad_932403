@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dayInZone, isDay, addDays, monthRange } from '../date-utils.js';
+import { dayInZone, isDay, addDays, monthRange } from '../backend/date-utils.js';
 
 // Проверяем переход суток по серверному часовому поясу, а не по настройкам браузера или UTC.
 test('дата Томска определяется по часовому поясу, а не дате UTC', () => {

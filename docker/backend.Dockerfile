@@ -13,7 +13,8 @@ WORKDIR /app
 # Новый том получит каталог с владельцем node, чтобы SQLite могла записывать БД без root.
 RUN mkdir -p /app/data && chown node:node /app/data
 COPY --from=dependencies --chown=node:node /app/node_modules ./node_modules
-COPY --chown=node:node package.json server.js database.js date-utils.js ./
+COPY --chown=node:node package.json server.js ./
+COPY --chown=node:node backend/ ./backend/
 # Приложение выполняется непривилегированным пользователем вместо root.
 USER node
 # EXPOSE описывает порт образа; публикация порта на компьютере задаётся отдельно в Compose.

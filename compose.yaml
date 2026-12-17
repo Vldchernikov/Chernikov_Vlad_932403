@@ -31,7 +31,7 @@ services:
     security_opt:
       - no-new-privileges:true
 
-  # Nginx отдаёт public/ и проксирует запросы /api/ к backend по имени сервиса.
+  # Nginx отдаёт frontend/ и проксирует запросы /api/ к backend по имени сервиса.
   frontend:
     build:
       context: .

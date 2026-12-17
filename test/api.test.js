@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { openStore } from '../database.js';
-import { createApp } from '../server.js';
+import { openStore } from '../backend/database.js';
+import { createApp } from '../backend/app.js';
 
 // Каждый тест получает отдельную временную БД и HTTP-порт; рабочая база приложения не используется.
 async function fixture(t, instant = '2026-12-15T05:00:00Z') {
@@ -45,7 +45,7 @@ async function fixture(t, instant = '2026-12-15T05:00:00Z') {
 // Дальше проверяем API, ограничения SQLite и сохранение данных через реальные HTTP-запросы.
 test('страницы, SQLite-статус и пустой список доступны', async (t) => {
   const f = await fixture(t);
-  for (const route of ['/', '/style.css', '/app.js']) assert.equal((await fetch(f.origin + route)).status, 200, route);
+  for (const route of ['/', '/css/style.css', '/js/app.js']) assert.equal((await fetch(f.origin + route)).status, 200, route);
   const status = await f.request('/api/status');
   assert.equal(status.response.status, 200);
   assert.deepEqual(status.data, { status: 'ok', database: 'SQLite', today: '2026-12-15', time_zone: 'Asia/Tomsk' });

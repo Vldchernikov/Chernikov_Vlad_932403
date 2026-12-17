@@ -1,5 +1,5 @@
 /* Общие цвета и размеры задаются CSS-переменными: оформление можно менять в одном месте. */
-:root { color-scheme: light; --bg: #f4f7f5; --surface: #fff; --text: #20332b; --muted: #62726a; --green: #346b58; --green-dark: #285442; --pale: #e8f1ec; --line: #dce5df; --danger: #a53d3d; --radius: 18px; }
+:root { color-scheme: light; --bg: #eef0f8; --surface: #fff; --text: #20233f; --muted: #646980; --green: #6250bb; --green-dark: #493795; --pale: #efebfb; --line: #e0e3ef; --danger: #ad344b; --radius: 22px; }
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--text); background: var(--bg); font: 16px/1.5 Arial, "Segoe UI", sans-serif; }
 button, input, select { font: inherit; }
@@ -114,3 +114,90 @@ dialog::backdrop { background: #142a2080; }
 @media (max-width: 820px) { .shell { padding: 0 22px; } .intro { padding-top: 34px; } .habit-list { grid-template-columns: 1fr; } .calendar-layout { grid-template-columns: 1fr; } .calendar-help { padding: 2px 4px; } .stat { padding: 20px; } .card-heading h3 { font-size: 19px; } }
 @media (max-width: 560px) { .shell { padding: 0 16px; } .header { min-height: 88px; align-items: flex-start; padding: 20px 0; } .brand { gap: 8px; font-size: 15px; } .brand-mark { width: 32px; height: 32px; font-size: 19px; border-radius: 10px; } .header-date { font-size: 11px; } #time-zone { font-size: 10px; } .intro { display: block; padding: 28px 0 24px; } .intro > .button { margin-top: 21px; } .intro-text { font-size: 14px; } .stats { gap: 8px; } .stat { gap: 5px; padding: 13px 10px; border-radius: 13px; } .stat-label { font-size: 11px; } .stat strong { font-size: 26px; } .stat > span:last-child { font-size: 10px; } .workspace-toolbar { margin-top: 22px; } .section-heading { align-items: flex-start; flex-direction: column; gap: 14px; } .filters { width: 100%; } .filters button { flex: 1; padding-right: 7px; padding-left: 7px; font-size: 12px; } .habit-card { padding: 20px; } .card-heading { gap: 10px; } .card-heading h3 { font-size: 18px; } .streak { font-size: 11px; } .card-actions { gap: 6px; } .check-button { flex-basis: 100%; margin: 0 0 3px; } .card-actions .subtle { padding-right: 10px; padding-left: 10px; } .calendar-card { padding: 16px 10px; } .calendar-heading { padding: 0 6px; } .calendar-heading h2 { font-size: 20px; } .calendar-table { border-spacing: 3px; } .calendar-table td { height: 45px; border-radius: 8px; font-size: 13px; } dialog { padding: 22px; } .dialog-heading { gap: 8px; } .dialog-heading h2 { font-size: 20px; } .dialog-heading .small { padding: 7px 8px; } footer { margin-top: 36px; padding-top: 20px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+
+/* Индиго и сиреневый объединяют верхнюю карточку, навигацию и состояния привычек. */
+body { background: linear-gradient(180deg, #171a38 0, #232647 395px, var(--bg) 395px); font-family: "Segoe UI", Arial, sans-serif; }
+.shell { max-width: 1240px; padding: 0 40px; }
+.header { min-height: 100px; border-bottom-color: #ffffff19; color: #fff; }
+.brand { color: #fff; font-size: 19px; letter-spacing: -.025em; }
+.brand-mark { position: relative; width: 38px; height: 38px; background: #d6cbff; color: #282242; border-radius: 12px; font-size: 23px; }
+.brand-dot { position: absolute; width: 8px; height: 8px; bottom: 7px; right: 6px; border: 2px solid #d6cbff; border-radius: 50%; background: #6a50bc; }
+.header-date { color: #f2f0ff; font-size: 14px; gap: 3px; }
+#time-zone { color: #babbd0; font-size: 11px; }
+.intro { position: relative; min-height: 275px; margin: 24px 0 0; padding: 35px 40px; overflow: hidden; border: 1px solid #ffffff15; border-radius: 26px; background: radial-gradient(ellipse at 95% 0, #7662b64d, transparent 60%), #242846; color: #fff; }
+.intro::after { content: ''; position: absolute; z-index: 0; width: 260px; height: 260px; right: -120px; bottom: -180px; border: 50px solid #c9b9ff12; border-radius: 50%; pointer-events: none; }
+.intro > * { position: relative; z-index: 1; }
+.intro .eyebrow { display: flex; gap: 8px; align-items: center; color: #d2c4ff; font-size: 11px; letter-spacing: .13em; margin-bottom: 15px; }
+h1 { font-size: clamp(32px, 3.6vw, 46px); line-height: 1.12; font-weight: 700; letter-spacing: -.045em; }
+h1 span { color: #cbbaff; }
+.intro-text { max-width: 445px; margin-top: 17px; color: #c3c6d9; font-size: 14px; line-height: 1.6; }
+.button { border-radius: 12px; transition: background-color .15s, border-color .15s; }
+.primary { background: #6250bb; }
+.hero-button { align-self: flex-end; margin-bottom: 4px; padding: 13px 20px; color: #201d38; background: #d3c4ff; box-shadow: 0 5px 18px #11132c2e; }
+.hero-button span { font-size: 23px; line-height: 16px; font-weight: 400; }
+.hero-button:hover:not(:disabled) { background: #e0d6ff; }
+.stats { gap: 16px; margin: 22px 0 0; }
+.stat { min-height: 138px; position: relative; gap: 6px; padding: 22px 26px; box-shadow: 0 5px 24px #23264706; border-color: #e6e7f2; }
+.stat:first-child { border-top: 3px solid #8371cb; }
+.stat:nth-child(2) { border-top: 3px solid #638877; }
+.stat:nth-child(3) { border-top: 3px solid #bd8f53; }
+.stat-label { color: #686e84; font-size: 12px; font-weight: 500; }
+.stat strong { font-size: 38px; font-weight: 700; letter-spacing: -.055em; }
+.stat:nth-child(2) strong { color: #35654e; }
+.stat:nth-child(3) strong { color: #865f2b; }
+.stat > span:last-child { font-size: 11px; }
+.workspace-toolbar { margin-top: 28px; padding: 0 3px; border-bottom-color: #d9dce9; }
+.tabs { gap: 29px; }
+.tabs button { font-size: 14px; padding: 16px 0; }
+.tabs button[aria-selected="true"] { color: #4c399a; }
+#refresh { color: #545d77; }
+.status { margin: 13px 3px 22px; font-size: 12px; }
+.status.error { padding: 11px 14px; border: 1px solid #efd0d6; border-radius: 10px; background: #fff4f5; }
+.section-heading { margin: 0 0 18px; }
+.section-heading h2 { font-size: 21px; }
+.filters { background: #e4e6f0; border-color: #dfe1ed; border-radius: 11px; }
+.filters button[aria-pressed="true"] { color: #493790; box-shadow: 0 2px 6px #2828470a; }
+.habit-list { gap: 18px; }
+.habit-card { position: relative; padding: 26px; box-shadow: 0 5px 24px #23264704; border-color: #e0e3ef; }
+.habit-card.is-done { border-color: #a8c6b6; background: linear-gradient(130deg, #fff 60%, #f0f8f3); }
+.card-heading { gap: 12px; }
+.card-heading h3 { font-size: 20px; letter-spacing: -.025em; }
+.streak { color: #6c4a8f; background: #f1ebf8; font-size: 11px; padding: 6px 9px; }
+.last-date { font-size: 12px; margin: 11px 0 23px; }
+.progress-heading { font-size: 12px; }
+.progress-heading span:last-child { color: #4c426e; font-weight: 600; }
+progress, progress::-webkit-progress-bar { background: #eeedf5; }
+progress::-webkit-progress-value { background: #8b74ce; }
+progress::-moz-progress-bar { background: #8b74ce; }
+.habit-card.is-done progress::-webkit-progress-value { background: #5d8a70; }
+.habit-card.is-done progress::-moz-progress-bar { background: #5d8a70; }
+.card-actions { gap: 5px; padding-top: 24px; }
+.check-button { font-size: 13px; }
+.check-button.is-done { color: #315d43; background: #e6f2e9; border-color: #c4ddcb; }
+.card-actions .subtle { color: #62677f; }
+.card-actions .subtle:last-child:hover { color: #a63049; background: #fbedf0; }
+.empty-state { background: #ffffffa6; border-color: #cbc9e5; }
+.empty-mark { background: #e9e3f8; color: #6550a9; }
+.calendar-card { border-color: var(--line); box-shadow: 0 6px 30px #23264706; }
+.calendar-table td.day { background: #f4f3fa; }
+.calendar-table td.is-today { border: 2px solid #6751b5; }
+.calendar-table td.is-logged { background: #e2daf8; color: #47318d; }
+.calendar-table td.is-future { color: #8a8ca0; background: #fafaff; }
+.done-dot { background: #c2b1ed; }
+.today-dot { border-color: #6751b5; }
+.calendar-help { border-radius: 20px; padding: 25px; background: #e6e2f2; }
+.calendar-help .eyebrow { color: #69509b; }
+.calendar-help h2 { font-size: 23px; }
+.calendar-help p:not(.eyebrow) { color: #59566c; }
+footer { color: #72768b; margin-top: 42px; border-top-color: #dce0ec; }
+dialog { padding: 30px; border-radius: 24px; border-color: #d9d6ec; box-shadow: 0 24px 100px #10122b55; }
+dialog::backdrop { background: #12152bb8; backdrop-filter: blur(4px); }
+.dialog-heading .eyebrow { color: #6e54af; }
+select, input[type="text"] { border-color: #cbd0e1; border-radius: 11px; }
+select:focus, input[type="text"]:focus { border-color: #8b76c9; }
+.field-hint { color: #686b82; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #9a7de8; }
+@media (max-width: 900px) { .shell { padding: 0 24px; } .intro { padding: 30px; gap: 22px; } .hero-button { align-self: center; } .stat { padding: 20px; } }
+@media (max-width: 700px) { body { background: linear-gradient(180deg, #171a38 0, #232647 420px, var(--bg) 420px); } .intro { display: block; min-height: 0; padding: 28px; } .hero-button { margin-top: 23px; } .header { min-height: 88px; } .stats { gap: 10px; } .stat { padding: 17px 14px; min-height: 128px; } .stat strong { font-size: 32px; } .stat-label { font-size: 11px; } .stat > span:last-child { font-size: 10px; } .calendar-help { padding: 24px; } }
+@media (max-width: 560px) { .shell { padding: 0 16px; } .header { padding: 19px 0; align-items: center; gap: 10px; } .brand { font-size: 14px; gap: 8px; } .brand-mark { width: 33px; height: 33px; font-size: 20px; } .header-date { font-size: 10px; gap: 2px; } #time-zone { font-size: 9px; } .intro { margin-top: 14px; padding: 25px 22px; border-radius: 22px; } .intro .eyebrow { font-size: 10px; letter-spacing: .09em; } h1 { font-size: 34px; } .intro-text { margin-top: 13px; font-size: 13px; } .hero-button { width: 100%; margin-top: 22px; } .stats { gap: 8px; margin-top: 14px; } .stat { min-height: 126px; padding: 14px 10px; border-radius: 15px; } .stat strong { font-size: 28px; } .stat-label { min-height: 30px; font-size: 10px; } .stat > span:last-child { font-size: 10px; } .workspace-toolbar { margin-top: 20px; } .tabs { gap: 25px; } .tabs button { font-size: 13px; } .status { margin-bottom: 20px; } .section-heading { gap: 13px; } .section-heading h2 { font-size: 21px; } .habit-card { padding: 21px; border-radius: 20px; } .card-heading { flex-wrap: wrap; } .card-heading h3 { flex: 1 1 170px; font-size: 20px; } .streak { font-size: 10px; } .last-date { margin-bottom: 21px; } .check-button { min-height: 45px; font-size: 13px; } .card-actions .subtle { min-height: 37px; padding-right: 12px; padding-left: 12px; } .calendar-card { padding: 18px 10px; border-radius: 20px; } .calendar-heading { gap: 14px; } .calendar-help { padding: 23px; } dialog { padding: 25px 22px; } footer { margin-top: 32px; font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { .button { transition: none; } dialog::backdrop { backdrop-filter: none; } }
